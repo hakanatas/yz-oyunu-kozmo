@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kozmo'yu Eğit: Yapay Zekâ Serüveni</title>
+    <meta name="description" content="Ortaokul öğrencileri için eğlenceli ve etkileşimli Yapay Zekâ (YZ) ve Makine Öğrenmesi (ML) temel kavramlarını yaşayarak öğreten eğitsel web oyunu.">
+    <!-- Google Fonts: Orbitron (Teknolojik başlıklar) ve Outfit (Modern gövde metinleri) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="stars"></div>
+    <div class="nebula"></div>
+
+    <header class="app-header">
+        <div class="header-content">
+            <h1 id="app-title">KOZMO'YU EĞİT</h1>
+            <p class="app-subtitle">Bir Robotun Dünyayı Tanıma Serüveni (EdTech Yapay Zekâ Projesi)</p>
+        </div>
+        <div class="header-controls">
+            <button id="btn-sound-toggle" class="btn-icon" aria-label="Sesi Kapat/Aç">
+                <svg id="sound-icon" viewBox="0 0 24 24" width="24" height="24">
+                    <path fill="currentColor" d="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.85 14,18.71V20.77C18.03,19.86 21,16.28 21,12C21,7.72 18.03,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.77 16.5,12M3,9V15H7L12,20V4L7,9H3Z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="app-container">
+        <!-- SEVİYE DURUM ÇUBUĞU -->
+        <section class="level-indicator-bar" aria-label="Seviye İlerleme Çubuğu">
+            <div class="level-step active" id="step-1">
+                <span class="step-num">1</span>
+                <span class="step-name">Az Veri</span>
+            </div>
+            <div class="level-line" id="line-1-2"></div>
+            <div class="level-step" id="step-2">
+                <span class="step-num">2</span>
+                <span class="step-name">Çok Veri</span>
+            </div>
+            <div class="level-line" id="line-2-3"></div>
+            <div class="level-step" id="step-3">
+                <span class="step-num">3</span>
+                <span class="step-name">Önyargı (Bias)</span>
+            </div>
+        </section>
+
+        <!-- SEVİYE BİLGİ VE HİKAYE ALANI -->
+        <section class="story-panel glass" id="story-panel">
+            <div class="story-badge">GÖREV</div>
+            <h2 id="story-title" class="gradient-text">Seviye 1: Kozmo Dünyaya İniyor!</h2>
+            <p id="story-text">Kozmo'nun uzay gemisi bir piknik alanına indi. Çevredeki atıkları toplaması gerekiyor ama hangisi <strong>Organik Atık</strong>, hangisi <strong>Plastik</strong> hiç bilmiyor. Ona yardımcı olmak için sadece 2 nesne toplayarak ilk eğitimimizi gerçekleştirelim!</p>
+        </section>
+
+        <div class="gameplay-grid">
+            <!-- PANEL 1: VERİ TOPLAMA HAVUZU (DATASET CREATION) -->
+            <section class="game-panel glass" id="panel-data-collection">
+                <div class="panel-header">
+                    <h3>1. Veri Toplama Havuzu</h3>
+                    <span class="badge" id="data-count">Veri: 0 / 2</span>
+                </div>
+                <p class="panel-instructions">Aşağıdaki nesneleri üzerlerindeki <strong>Nem</strong> ve <strong>Esneklik</strong> özelliklerine bakarak doğru atık kutusuna sürükle!</p>
+                
+                <div class="drag-items-container" id="items-pool">
+                    <!-- JavaScript dinamik olarak nesneleri buraya yerleştirecek -->
+                </div>
+
+                <div class="drop-zones">
+                    <div class="drop-zone organic" id="zone-organic" data-class="organic">
+                        <div class="zone-icon">🥬</div>
+                        <h4>ORGANİK ATIK</h4>
+                        <p class="drop-hint font-small">Buraya sürükle</p>
+                        <div class="zone-count" id="count-organic">0 Nesne</div>
+                    </div>
+                    <div class="drop-zone plastic" id="zone-plastic" data-class="plastic">
+                        <div class="zone-icon">🥤</div>
+                        <h4>PLASTİK ATIK</h4>
+                        <p class="drop-hint font-small">Buraya sürükle</p>
+                        <div class="zone-count" id="count-plastic">0 Nesne</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL 2: MODEL EĞİTME VE BEYİN (CANVAS GRAPH) -->
+            <section class="game-panel glass" id="panel-ai-mind">
+                <div class="panel-header">
+                    <h3>2. Yapay Zekânın Zihni</h3>
+                    <span class="badge status-badge" id="ai-status">Veri Bekliyor</span>
+                </div>
+                
+                <div class="canvas-container">
+                    <canvas id="mind-canvas" width="400" height="400"></canvas>
+                    <div class="y-axis-label">Nem Oranı (1-10) ➔</div>
+                    <div class="x-axis-label">Esneklik Derecesi (1-10) ➔</div>
+                </div>
+
+                <div class="graph-legend">
+                    <div class="legend-item"><span class="dot organic"></span> Organik Veri</div>
+                    <div class="legend-item"><span class="dot plastic"></span> Plastik Veri</div>
+                    <div class="legend-item"><span class="area organic-area"></span> Organik Karar Alanı</div>
+                    <div class="legend-item"><span class="area plastic-area"></span> Plastik Karar Alanı</div>
+                </div>
+            </section>
+
+            <!-- PANEL 3: ROBOT KOZMO VE EĞİTİM PANELİ -->
+            <section class="game-panel glass align-center" id="panel-robot-cell">
+                <div class="panel-header">
+                    <h3>Kozmo V1.0</h3>
+                </div>
+
+                <!-- KOZMO SVG ROBOT ANIMASYON ALANI -->
+                <div class="kozmo-display" id="kozmo-display">
+                    <svg id="kozmo-svg" viewBox="0 0 200 220" width="160" height="180">
+                        <!-- Gövde ve kollar -->
+                        <rect x="50" y="90" width="100" height="90" rx="20" fill="url(#bodyGrad)" stroke="#6c5ce7" stroke-width="4" />
+                        <rect x="75" y="180" width="15" height="30" rx="5" fill="#485460" />
+                        <rect x="110" y="180" width="15" height="30" rx="5" fill="#485460" />
+                        <!-- Sol Kol -->
+                        <path id="arm-left" d="M 50 120 Q 20 130 15 150" fill="none" stroke="#6c5ce7" stroke-width="8" stroke-linecap="round" />
+                        <!-- Sağ Kol -->
+                        <path id="arm-right" d="M 150 120 Q 180 130 185 150" fill="none" stroke="#6c5ce7" stroke-width="8" stroke-linecap="round" />
+                        <!-- Kafa Bağlantısı -->
+                        <rect x="90" y="75" width="20" height="20" fill="#a55eea" />
+                        
+                        <!-- KAFA -->
+                        <g id="kozmo-head">
+                            <rect x="40" y="15" width="120" height="65" rx="15" fill="url(#headGrad)" stroke="#a55eea" stroke-width="4" />
+                            <!-- Ekran -->
+                            <rect x="50" y="22" width="100" height="50" rx="8" fill="#1e272e" />
+                            
+                            <!-- Gözler (Dinamik olarak değişecek) -->
+                            <g id="eyes">
+                                <!-- Varsayılan Gözler -->
+                                <circle id="eye-l" cx="80" cy="45" r="10" fill="#00d2d3" />
+                                <circle id="eye-r" cx="120" cy="45" r="10" fill="#00d2d3" />
+                                <circle id="pupil-l" cx="80" cy="45" r="3" fill="#ffffff" />
+                                <circle id="pupil-r" cx="120" cy="45" r="3" fill="#ffffff" />
+                            </g>
+                            
+                            <!-- Ağız / Sinyal Işığı -->
+                            <line id="mouth" x1="85" y1="62" x2="115" y2="62" stroke="#00d2d3" stroke-width="3" stroke-linecap="round" />
+                        </g>
+
+                        <!-- Anten -->
+                        <line x1="100" y1="15" x2="100" y2="2" stroke="#a55eea" stroke-width="4" />
+                        <circle id="antenna-light" cx="100" cy="2" r="5" fill="#ff7675" />
+
+                        <!-- Tanımlamalar (Gradientler vb.) -->
+                        <defs>
+                            <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#2d3436" />
+                                <stop offset="100%" stop-color="#0f0c1b" />
+                            </linearGradient>
+                            <linearGradient id="headGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#4b4b4b" />
+                                <stop offset="100%" stop-color="#1e1b29" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <!-- YZ Durum Baloncuğu -->
+                    <div class="speech-bubble" id="speech-bubble">
+                        Bip! Bop! Lütfen beni eğitmek için veri topla!
+                    </div>
+                </div>
+
+                <div class="control-actions">
+                    <button id="btn-train" class="btn btn-primary btn-glow" disabled>
+                        <span>🤖</span> Kozmo'yu Eğit
+                    </button>
+                    <button id="btn-start-test" class="btn btn-success" disabled>
+                        <span>🚀</span> Test Aşamasına Başla
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- BÖLÜM 4: TEST BANTI VE TAHMİN SİMÜLASYONU (CONVEYOR BELT) -->
+        <section class="test-belt-section glass hidden" id="test-belt-section">
+            <div class="panel-header">
+                <h3>3. Canlı Test Bandı ve Yapay Zekâ Tahmini</h3>
+                <span class="score-display">Başarı Oranı: <strong id="success-rate">0%</strong></span>
+            </div>
+            <p class="panel-instructions">Kozmo, banttan gelen yeni atıkları kendi eğittiği algoritmayı kullanarak sınıflandırıyor. Yapay zekanın kararlarını izle!</p>
+
+            <div class="conveyor-belt-wrapper">
+                <div class="bin organic-bin">
+                    <span class="bin-label">ORGANİK ATIK</span>
+                    <div class="bin-mouth">🥬</div>
+                </div>
+
+                <div class="conveyor-container">
+                    <div class="belt-scanner" id="belt-scanner">
+                        <div class="laser-beam"></div>
+                    </div>
+                    <div class="conveyor-belt" id="conveyor-belt">
+                        <!-- Test öğeleri buraya dinamik olarak eklenecek -->
+                    </div>
+                    <div class="belt-rollers">
+                        <div class="roller"></div>
+                        <div class="roller"></div>
+                        <div class="roller"></div>
+                        <div class="roller"></div>
+                        <div class="roller"></div>
+                        <div class="roller"></div>
+                        <div class="roller"></div>
+                    </div>
+                </div>
+
+                <div class="bin plastic-bin">
+                    <span class="bin-label">PLASTİK ATIK</span>
+                    <div class="bin-mouth">🥤</div>
+                </div>
+            </div>
+
+            <!-- TAHMİN VERİ İNCELEME PANELİ -->
+            <div class="scan-details-panel glass" id="scan-details">
+                <div class="scan-title">Taranan Nesne: <strong id="scan-item-name">-</strong></div>
+                <div class="scan-metrics">
+                    <div class="metric">Esneklik: <span id="scan-flex">-</span></div>
+                    <div class="metric">Nem: <span id="scan-moist">-</span></div>
+                    <div class="metric" id="scan-color-wrapper">Renk: <span id="scan-color">-</span></div>
+                    <div class="metric">Güven Oranı: <span id="scan-confidence">-</span></div>
+                </div>
+                <div class="scan-prediction">Tahmin Edilen Sınıf: <strong id="scan-pred-class">-</strong></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- PEDAGOJİK VE SEVİYE TAMAMLAMA DİYALOGLARI (MODAL) -->
+    <dialog class="custom-modal glass" id="feedback-modal">
+        <div class="modal-content">
+            <h2 id="modal-title" class="gradient-text">Tebrikler!</h2>
+            <div class="modal-body" id="modal-body">
+                <!-- JavaScript tarafından doldurulacak -->
+            </div>
+            <div class="modal-actions">
+                <button id="btn-modal-action" class="btn btn-primary">Devam Et</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- PEDAGOJİK TARTIŞMA SORULARI ALANI (FOOTER ÖNCESİ) -->
+    <section class="pedagogical-tips-section glass">
+        <h2 class="gradient-text text-center">🧠 Sınıf İçi Tartışma Soruları (Öğretmen Reberi)</h2>
+        <div class="questions-grid">
+            <div class="question-card">
+                <span class="q-badge">Soru 1</span>
+                <h4>Veri Kıtlığının Sonucu</h4>
+                <p>Kozmo 1. seviyede neden bu kadar çok hata yaptı? Gerçek hayattaki yapay zekalara yeterli veri vermezsek ne gibi sorunlarla karşılaşırız?</p>
+            </div>
+            <div class="question-card">
+                <span class="q-badge">Soru 2</span>
+                <h4>Önyargı (Bias) Tehlikesi</h4>
+                <p>Kozmo 3. seviyede kırmızı plastik oyuncağı neden organik atık sandı? Veri setindeki orantısızlık yapay zekayı nasıl yanıltır?</p>
+            </div>
+            <div class="question-card">
+                <span class="q-badge">Soru 3</span>
+                <h4>Sorumluluk Kimde?</h4>
+                <p>Yapay zekanın yaptığı hatalardan algoritmanın kendisi mi yoksa onu eğiten ve veri toplayan insan mı sorumludur?</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="app-footer">
+        <p>© 2026 Kozmo'yu Eğit. Eğitim Teknolojileri ve Oyun Tabanlı Öğrenme Projesi.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
