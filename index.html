@@ -62,7 +62,7 @@
                     <h3>1. Veri Toplama Havuzu</h3>
                     <span class="badge" id="data-count">Veri: 0 / 2</span>
                 </div>
-                <p class="panel-instructions">Aşağıdaki nesneleri üzerlerindeki <strong>Nem</strong> ve <strong>Esneklik</strong> özelliklerine bakarak doğru atık kutusuna sürükle!</p>
+                <p class="panel-instructions">Sen nesneleri zaten tanıyorsun! Her nesneyi <strong>doğru olduğunu düşündüğün</strong> atık kutusuna sürükle. Nesnelerin özelliklerini (nem, esneklik...) ölçmek Kozmo'nun işi — o senin attıklarından kendi kendine öğrenecek!</p>
                 
                 <div class="drag-items-container" id="items-pool">
                     <!-- JavaScript dinamik olarak nesneleri buraya yerleştirecek -->
@@ -186,6 +186,7 @@
             <p class="panel-instructions">Kozmo, banttan gelen yeni atıkları kendi eğittiği algoritmayı kullanarak sınıflandırıyor. Yapay zekanın kararlarını izle!</p>
 
             <div class="conveyor-belt-wrapper">
+                <div class="belt-verdict hidden" id="belt-verdict"></div>
                 <div class="bin organic-bin">
                     <span class="bin-label">ORGANİK ATIK</span>
                     <div class="bin-mouth">🥬</div>
@@ -225,6 +226,18 @@
                     <div class="metric">Güven Oranı: <span id="scan-confidence">-</span></div>
                 </div>
                 <div class="scan-prediction">Tahmin Edilen Sınıf: <strong id="scan-pred-class">-</strong></div>
+                <div class="scan-explanation" id="scan-explanation">
+                    <span class="explanation-icon">💡</span>
+                    <span id="scan-why">Kozmo kararını verince "neden" böyle düşündüğünü burada anlatacak.</span>
+                </div>
+            </div>
+
+            <!-- TEST GÜNLÜĞÜ: Her kararın kalıcı kaydı -->
+            <div class="test-log" id="test-log-wrapper">
+                <div class="test-log-title">📋 Test Günlüğü <span class="font-small">— Kozmo neyi nereye attı?</span></div>
+                <div class="test-log-items" id="test-log">
+                    <div class="log-empty" id="log-empty">Henüz test edilen nesne yok.</div>
+                </div>
             </div>
         </section>
     </main>

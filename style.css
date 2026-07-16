@@ -680,7 +680,8 @@ h1, h2, h3, h4 {
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem;
-    margin: 2rem 0;
+    margin: 3.5rem 0 2rem 0; /* Üstte karar rozeti için boşluk */
+    position: relative;
 }
 
 .bin {
@@ -810,25 +811,25 @@ h1, h2, h3, h4 {
     50% { top: 100%; }
 }
 
-/* Bant üzerindeki Test Öğesi */
+/* Bant üzerindeki Test Öğesi (büyük ve yavaş hareketli — gözlemlenebilir) */
 .test-item-node {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%) scale(0);
     opacity: 0;
-    width: 60px;
-    height: 60px;
+    width: 72px;
+    height: 72px;
     background: rgba(255, 255, 255, 0.08);
     border: 1.5px solid rgba(255, 255, 255, 0.2);
     border-radius: 10px;
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 2rem;
-    transition: left 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
-                transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
-                opacity 0.6s ease-out;
+    font-size: 2.5rem;
+    transition: left 1.6s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+                opacity 1.4s ease-out;
     box-shadow: 0 4px 10px rgba(0,0,0,0.3);
 }
 
@@ -837,6 +838,72 @@ h1, h2, h3, h4 {
     box-shadow: 0 0 15px rgba(0, 206, 201, 0.4);
     transform: translate(-50%, -50%) scale(1.15);
     opacity: 1;
+}
+
+/* KARAR ROZETİ: Bandın üstünde büyük yön göstergesi (bant kutusunun DIŞINDA, kırpılmaz) */
+.belt-verdict {
+    position: absolute;
+    top: -46px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 8px 18px;
+    border-radius: 30px;
+    white-space: nowrap;
+    animation: verdictPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.belt-verdict.organic {
+    background: var(--color-organic);
+    color: #fff;
+    box-shadow: 0 0 20px var(--color-organic-glow), 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.belt-verdict.plastic {
+    background: var(--color-plastic);
+    color: #fff;
+    box-shadow: 0 0 20px var(--color-plastic-glow), 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.belt-verdict.correct {
+    background: #2ecc71;
+    color: #fff;
+    box-shadow: 0 0 25px rgba(46, 204, 113, 0.5), 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.belt-verdict.wrong {
+    background: var(--color-danger);
+    color: #fff;
+    box-shadow: 0 0 25px var(--color-danger-glow), 0 4px 20px rgba(0,0,0,0.5);
+    animation: verdictShake 0.5s ease-in-out;
+}
+
+@keyframes verdictPop {
+    0% { transform: translateX(-50%) scale(0); opacity: 0; }
+    100% { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+
+@keyframes verdictShake {
+    0%, 100% { transform: translateX(-50%); }
+    25% { transform: translateX(calc(-50% - 6px)); }
+    75% { transform: translateX(calc(-50% + 6px)); }
+}
+
+/* Hedef kutu: nesne atılmadan ÖNCE nabız gibi parlar */
+.bin.target {
+    animation: targetPulse 0.8s ease-in-out infinite;
+    border-width: 3px;
+    border-style: solid;
+}
+
+@keyframes targetPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 10px currentColor; }
+    50% { transform: scale(1.08); box-shadow: 0 0 30px currentColor; }
 }
 
 /* Detay Paneli */
@@ -878,6 +945,99 @@ h1, h2, h3, h4 {
 .scan-prediction strong {
     font-family: var(--font-heading);
     font-size: 1.1rem;
+}
+
+/* AÇIKLAMA KUTUSU: Kozmo'nun karar gerekçesi */
+.scan-explanation {
+    flex-basis: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 1rem;
+    padding: 0.9rem 1.1rem;
+    background: rgba(0, 206, 201, 0.06);
+    border: 1px solid rgba(0, 206, 201, 0.25);
+    border-left: 4px solid var(--color-teal);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--text-main);
+}
+
+.scan-explanation .explanation-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+/* TEST GÜNLÜĞÜ: Kararların kalıcı listesi */
+.test-log {
+    margin-top: 1.2rem;
+    padding: 1rem 1.2rem;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+}
+
+.test-log-title {
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    margin-bottom: 0.8rem;
+    color: var(--text-main);
+}
+
+.test-log-title .font-small {
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-weight: 400;
+    text-transform: none;
+}
+
+.test-log-items {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.log-empty {
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: 0.9rem;
+}
+
+.log-entry {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border-left: 4px solid transparent;
+    font-size: 0.9rem;
+    animation: logSlideIn 0.4s ease-out;
+}
+
+.log-entry.correct {
+    border-left-color: #2ecc71;
+    background: rgba(46, 204, 113, 0.06);
+}
+
+.log-entry.wrong {
+    border-left-color: var(--color-danger);
+    background: rgba(214, 48, 49, 0.08);
+}
+
+.log-emoji { font-size: 1.3rem; }
+.log-name { font-weight: 600; min-width: 130px; }
+.log-arrow { color: var(--text-muted); }
+.log-pred { font-weight: 700; }
+.log-mark { margin-left: auto; }
+.log-mark small { color: var(--text-muted); font-weight: 400; }
+
+@keyframes logSlideIn {
+    from { opacity: 0; transform: translateX(-15px); }
+    to { opacity: 1; transform: translateX(0); }
 }
 
 .text-organic { color: var(--color-organic) !important; }

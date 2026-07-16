@@ -264,14 +264,12 @@ const GameState = {
                 colorDotHTML = `<div class="trash-color-dot" style="background-color: ${colorHex};"></div>`;
             }
 
+            // NOT: Nem/Esneklik değerleri bilerek gösterilmiyor.
+            // Öğrenci nesneyi tanıdığı için sınıflandırır; özellikleri ölçmek Kozmo'nun işidir.
             card.innerHTML = `
                 ${colorDotHTML}
                 <span class="trash-emoji">${item.emoji}</span>
                 <div class="trash-name">${item.name}</div>
-                <div class="trash-features">
-                    <span>💪 Esneklik: ${item.flex}</span>
-                    <span>💧 Nem: ${item.moist}</span>
-                </div>
             `;
 
             // Sürükle bırak olayları
@@ -399,6 +397,9 @@ const GameState = {
         document.getElementById('scan-confidence').innerText = '-';
         document.getElementById('scan-pred-class').innerText = '-';
         document.getElementById('scan-pred-class').className = '';
+        document.getElementById('scan-why').innerText = 'Kozmo kararını verince "neden" böyle düşündüğünü burada anlatacak.';
+        document.getElementById('belt-verdict').className = 'belt-verdict hidden';
+        document.getElementById('test-log').innerHTML = '<div class="log-empty" id="log-empty">Henüz test edilen nesne yok.</div>';
     }
 };
 
@@ -473,6 +474,33 @@ const MLModel = {
             confidence: confidence,
             neighbors: nearestNeighbors
         };
+    },
+
+    // Nesnenin sensör ölçümlerini çocuk diliyle anlatır (ör: "nemli ve esnek")
+    describeFeatures(item) {
+        const moistText = item.moist >= 6 ? 'nemli/ıslak 💧' : (item.moist <= 3 ? 'kupkuru 🏜️' : 'az nemli');
+        const flexText = item.flex >= 6 ? 'esnek/yumuşak 🤸' : (item.flex <= 3 ? 'sert 🧱' : 'orta sertlikte');
+        return `${moistText} ve ${flexText}`;
+    },
+
+    // AÇIKLANABİLİR YZ (Explainable AI):
+    // Kozmo'nun kararını "en çok benzediği eğitim nesnesi" üzerinden gerekçelendirir.
+    explainPrediction(testItem, prediction) {
+        if (!prediction.neighbors || prediction.neighbors.length === 0) return '';
+
+        const nn = prediction.neighbors[0].item; // En yakın komşu
+        const predText = prediction.type === 'organic' ? 'ORGANİK' : 'PLASTİK';
+        const nnBinText = nn.type === 'organic' ? 'ORGANİK' : 'PLASTİK';
+
+        let similarity;
+        if (GameState.currentLevel === 3 && testItem.color === nn.color) {
+            // Önyargı seviyesi: renk kısayolunu itiraf ettir
+            similarity = `Rengi ${ColorMap[testItem.color].label} — eğitimde gördüğüm "${nn.emoji} ${nn.name}" ile AYNI renk! Açıkçası nem ve esnekliğine pek bakmadım bile.`;
+        } else {
+            similarity = `Sensörlerimle ölçtüm: bu nesne ${this.describeFeatures(testItem)}. Eğitimde bana gösterdiğin "${nn.emoji} ${nn.name}" da böyleydi (${this.describeFeatures(nn)}).`;
+        }
+
+        return `${similarity} Sen "${nn.name}" nesnesini ${nnBinText} kutusuna atmıştın; ben de buna en çok benzediği için ${predText} diyorum.`;
     },
 
     // Canvas üzerindeki grid piksellerinin karar alanını tahmin etmek için kullanılır
@@ -711,13 +739,14 @@ const TestBeltEngine = {
     },
 
     scanAndPredict(item, node) {
-        GameState.updateKozmo('thinking', `Taranıyor: "${item.name}"... Özellikleri çıkarıyorum.`);
-        
-        // Öznitelik detaylarını ekranda göster
+        GameState.updateKozmo('thinking', `Taranıyor: "${item.name}"... Özelliklerini ben ölçüyorum: nem, esneklik${GameState.currentLevel === 3 ? ', renk' : ''}...`);
+
+        // Öznitelik detaylarını ekranda göster (Kozmo'nun sensör ölçümleri)
         document.getElementById('scan-item-name').innerText = item.name;
         document.getElementById('scan-flex').innerText = item.flex;
         document.getElementById('scan-moist').innerText = item.moist;
-        
+        document.getElementById('scan-why').innerText = 'Kozmo düşünüyor...';
+
         // Renk
         const colorWrapper = document.getElementById('scan-color-wrapper');
         if (GameState.currentLevel === 3) {
@@ -734,37 +763,45 @@ const TestBeltEngine = {
 
         // Tahmin çalıştır
         const prediction = MLModel.predict(item);
-        
-        // 2. Aşama: Kararın açıklanması (1.5 saniye analiz süresi)
+        const explanation = MLModel.explainPrediction(item, prediction);
+
+        // 2. Aşama: Kararın ve GEREKÇESİNİN açıklanması
         setTimeout(() => {
             document.getElementById('scan-confidence').innerText = `%${prediction.confidence}`;
-            
+
             const predText = prediction.type === 'organic' ? 'ORGANİK ATIK' : 'PLASTİK ATIK';
             const predClass = prediction.type === 'organic' ? 'text-organic' : 'text-plastic';
-            
+
             document.getElementById('scan-pred-class').innerText = predText;
             document.getElementById('scan-pred-class').className = predClass;
 
+            // Kozmo kararının NEDENİNİ açıklıyor (Açıklanabilir YZ)
+            document.getElementById('scan-why').innerText = explanation;
+            GameState.updateKozmo('thinking', explanation);
+
             const isCorrect = prediction.type === item.type;
-            
-            if (isCorrect) {
-                this.correctCount++;
-                GameState.updateKozmo('happy', `Buldum! Bu bence ${predText}. (${prediction.confidence} güvenle)`);
-            } else {
-                GameState.updateKozmo('confused', `Ayy! Galiba kafam karıştı. Bu nesneyi ${predText} olarak tahmin ediyorum ama emin olamadım.`);
-            }
+            if (isCorrect) this.correctCount++;
+
+            // KARAR ROZETİ: Bant üzerinde büyük ok + hedef kutu vurgusu
+            const verdict = document.getElementById('belt-verdict');
+            const organicBin = document.querySelector('.organic-bin');
+            const plasticBin = document.querySelector('.plastic-bin');
+            const targetBin = prediction.type === 'organic' ? organicBin : plasticBin;
+
+            verdict.className = `belt-verdict ${prediction.type}`;
+            verdict.innerHTML = prediction.type === 'organic'
+                ? `⬅️ ${item.emoji} ORGANİK KUTUSUNA`
+                : `${item.emoji} PLASTİK KUTUSUNA ➡️`;
+            targetBin.classList.add('target');
 
             // Başarı oranını güncelle
             const totalDone = this.currentIndex + 1;
             const successRate = Math.round((this.correctCount / totalDone) * 100);
             document.getElementById('success-rate').innerText = `%${successRate}`;
 
-            // 3. Aşama: Nesnenin sepete uçması animasyonu
+            // 3. Aşama: Nesnenin sepete uçması animasyonu (açıklamayı okumak için uzun bekleme)
             setTimeout(() => {
                 node.classList.remove('scanned');
-                
-                const organicBin = document.querySelector('.organic-bin');
-                const plasticBin = document.querySelector('.plastic-bin');
 
                 if (prediction.type === 'organic') {
                     node.style.left = '-120px'; // Sol sepete at
@@ -778,27 +815,62 @@ const TestBeltEngine = {
                     plasticBin.classList.add('active');
                 }
 
-                // Sfx
-                if (isCorrect) {
-                    SfxEngine.play('click');
-                } else {
-                    SfxEngine.play('error');
-                    // Yanlış tahminde şok ifadesi
-                    GameState.updateKozmo('error', "Hayır! Yanlış sınıflandırdım. Neden hata yaptım acaba?");
-                }
-
-                // Sepet aktifliğini temizle ve bir sonraki adıma geç
+                // 4. Aşama: Sonucun ilanı (Doğru mu? Yanlış mı?)
                 setTimeout(() => {
-                    organicBin.classList.remove('active');
-                    plasticBin.classList.remove('active');
-                    
-                    this.currentIndex++;
-                    this.loadNextItem();
-                }, 800);
+                    const actualText = item.type === 'organic' ? 'ORGANİK' : 'PLASTİK';
+                    if (isCorrect) {
+                        verdict.className = 'belt-verdict correct';
+                        verdict.innerHTML = `✅ DOĞRU KARAR!`;
+                        SfxEngine.play('success');
+                        GameState.updateKozmo('happy', `Doğru bildim! "${item.name}" gerçekten ${actualText} atıkmış.`);
+                    } else {
+                        verdict.className = 'belt-verdict wrong';
+                        verdict.innerHTML = `❌ YANLIŞ! Doğrusu: ${actualText}`;
+                        SfxEngine.play('error');
+                        GameState.updateKozmo('error', `Eyvah, yanıldım! "${item.name}" aslında ${actualText} atıkmış. Neden hata yaptım acaba?`);
+                    }
 
-            }, 1800);
+                    // TEST GÜNLÜĞÜ: Kararı kalıcı olarak kaydet
+                    this.addLogEntry(item, prediction, isCorrect);
+
+                    // Temizlik ve sonraki nesne
+                    setTimeout(() => {
+                        organicBin.classList.remove('active', 'target');
+                        plasticBin.classList.remove('active', 'target');
+                        verdict.className = 'belt-verdict hidden';
+
+                        this.currentIndex++;
+                        this.loadNextItem();
+                    }, 1600);
+
+                }, 1500);
+
+            }, 3200);
 
         }, 1500);
+    },
+
+    // Test günlüğüne kalıcı bir satır ekler
+    addLogEntry(item, prediction, isCorrect) {
+        const log = document.getElementById('test-log');
+        const emptyMsg = document.getElementById('log-empty');
+        if (emptyMsg) emptyMsg.remove();
+
+        const predText = prediction.type === 'organic' ? '🥬 Organik' : '🥤 Plastik';
+        const predClass = prediction.type === 'organic' ? 'text-organic' : 'text-plastic';
+        const actualText = item.type === 'organic' ? '🥬 Organik' : '🥤 Plastik';
+
+        const entry = document.createElement('div');
+        entry.className = `log-entry ${isCorrect ? 'correct' : 'wrong'}`;
+        entry.innerHTML = `
+            <span class="log-emoji">${item.emoji}</span>
+            <span class="log-name">${item.name}</span>
+            <span class="log-arrow">→</span>
+            <span class="log-pred ${predClass}">${predText}</span>
+            <span class="log-mark">${isCorrect ? '✅' : `❌ <small>Doğrusu: ${actualText}</small>`}</span>
+        `;
+        log.appendChild(entry);
+        entry.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     },
 
     finish() {
